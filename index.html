@@ -302,8 +302,8 @@ function calendario(h,dias){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//
   for(const x of day(d).ev||[])if(x.h&&!x.ok)ev('tarea-'+x.id,d,x.t,'Tarea de tu planner.',0,x.h)}
  L.push('END:VCALENDAR');return L.map(dobla).join('\r\n')+'\r\n'}
 const gcal=h=>{const d=primerAviso(h).replace(/-/g,''),a=h.replace(':',''),m=(+h.slice(0,2)*60+ +h.slice(3)+15)%1440,b=String(Math.floor(m/60)).padStart(2,'0')+String(m%60).padStart(2,'0'),fin=b<a?add(primerAviso(h),1).replace(/-/g,''):d;return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Tu mascota te espera con las misiones de hoy')+'&details='+encodeURIComponent('Márcalas aquí: '+CASA)+'&dates='+d+'T'+a+'00/'+fin+'T'+b+'00&recur='+encodeURIComponent('RRULE:FREQ=DAILY')};
-/* webapp:// abre el planner instalado en la pantalla de inicio; con https:// iOS abre Safari, que guarda otros datos */
-function widgetIphone(){const datos={web:WEB.replace('https:','webapp:'),img:WEB+'mascotas/'+esp()+'.png',nombre:nomM(),n:cuantas(),lista:SE().map(({id,t,g,d,fija})=>({id,t,g,d,...(fija?{fija}:{})}))};
+/* iOS no deja abrir desde un widget la web instalada en la pantalla de inicio, y con https:// abre Safari, que guarda otros datos. Al tocarlo se ejecuta este mismo guion y enseña las misiones */
+function widgetIphone(){const datos={img:WEB+'mascotas/'+esp()+'.png',nombre:nomM(),n:cuantas(),lista:SE().map(({id,t,g,d,fija})=>({id,t,g,d,...(fija?{fija}:{})}))};
  return`// Planner 2027: widget para Scriptable. Si cambias tu lista en el planner, copia el codigo otra vez.
 const P=${JSON.stringify(datos)};
 const D=new Date(),dos=x=>String(x).padStart(2,'0'),dia=D.getFullYear()+'-'+dos(D.getMonth()+1)+'-'+dos(D.getDate()),sem=(D.getDay()+6)%7;
@@ -312,7 +312,7 @@ const l=P.lista.filter(x=>(x.d||[]).includes(sem)).sort((a,b)=>azar(dia+a.id)-az
 for(const x of l)if(hoy.length<P.n&&!hoy.includes(x)&&!(x.g&&hoy.some(y=>y.g===x.g)))hoy.push(x);
 for(const x of l)if(hoy.length<P.n&&!hoy.includes(x))hoy.push(x);
 const chico=config.widgetFamily==='small',w=new ListWidget(),f=new LinearGradient();
-f.colors=[new Color('#8fd0d6'),new Color('#fbe3c0')];f.locations=[0,1];w.backgroundGradient=f;w.url=P.web;w.setPadding(12,14,12,14);
+f.colors=[new Color('#8fd0d6'),new Color('#fbe3c0')];f.locations=[0,1];w.backgroundGradient=f;try{w.url=URLScheme.forRunningScript()}catch(e){}w.setPadding(12,14,12,14);
 const fila=w.addStack();fila.centerAlignContent();
 if(!chico){try{const i=fila.addImage(await new Request(P.img).loadImage());i.imageSize=new Size(96,100)}catch(e){}fila.addSpacer(12)}
 const col=fila.addStack();col.layoutVertically();
@@ -320,13 +320,13 @@ const pon=(t,z,b)=>{const x=col.addText(t);x.font=b?Font.boldSystemFont(z):Font.
 pon(P.nombre+' te propone',chico?13:15,true);
 for(const x of hoy.slice(0,chico?4:5))pon('• '+x.t,chico?11:13,false);
 w.refreshAfterDate=new Date(D.getFullYear(),D.getMonth(),D.getDate()+1,0,2);
-if(config.runsInWidget)Script.setWidget(w);else await w.presentMedium();
+if(config.runsInWidget)Script.setWidget(w);else{const a=new Alert();a.title=P.nombre+' te propone';a.message=hoy.map(x=>'• '+x.t).join('\\n')+'\\n\\nPara marcarlas, entra por el icono del planner.';a.addCancelAction('Vale');await a.presentAlert()}
 Script.complete();`}
 const avisosC=c=>`<section class="c"><h3>Avisos en el móvil</h3><p class="m">Tu calendario te avisa cada día a la hora que elijas, aunque no abras el planner.</p><label for="avh">Hora del aviso<input type="time" id="avh" data-c="avh" value="${e(c.avh)}" required></label>
  <p><strong>iPhone y ordenador</strong></p><button class="p" data-a="avisos" data-x="30">Avisos con las misiones de 30 días</button><button data-a="avisos" data-x="0">Un solo aviso que se repite</button>
  <p><strong>Android</strong></p><a class="btn" href="${e(gcal(c.avh))}" target="_blank" rel="noopener">Aviso diario en Google Calendar</a>
  <details><summary>Cómo se hace</summary><div class="pila" style="gap:8px"><p class="m"><strong>iPhone:</strong> pulsa el botón, abre el archivo y toca «Añadir todos». Guárdalos en un calendario nuevo llamado Planner. Así, para quitarlos, borras ese calendario.</p><p class="m"><strong>Android:</strong> se abre Google Calendar con el aviso escrito. Pon la notificación «A la hora del evento» y guarda. Para tener las misiones de cada día, descarga los de 30 días en un ordenador e impórtalos en calendar.google.com.</p><p class="m">Cuando pasen los 30 días, o si cambias tu lista o tus tareas, créalos otra vez. Las tareas con hora llevan su propio aviso. Si un día pulsas «Cambiar», el calendario no se entera.</p></div></details>
- <h3>Widget</h3><p class="m">Con los avisos de 30 días, el widget de tu calendario ya enseña las misiones de hoy. En iPhone también puedes tener uno con tu mascota.</p><details><summary>Widget con mi mascota (iPhone)</summary><ol class="m pasos"><li>Instala la app gratuita Scriptable.</li><li>Entra en el planner por su icono, no desde Safari, y pulsa «Copiar código del widget».</li><li>En Scriptable, toca + y pega el código. Llámalo Planner.</li><li>En la pantalla de inicio, añade un widget mediano de Scriptable.</li><li>Mantenlo pulsado, toca «Editar widget» y elige Planner.</li></ol><button data-a="wid">Copiar código del widget</button><p class="m" style="margin-top:8px">Enseña las misiones de hoy. No sabe cuáles has marcado. Al tocarlo se abre el planner de tu icono. Necesita iOS 16.4 o posterior.</p></details></section>`;
+ <h3>Widget</h3><p class="m">Con los avisos de 30 días, el widget de tu calendario ya enseña las misiones de hoy. En iPhone también puedes tener uno con tu mascota.</p><details><summary>Widget con mi mascota (iPhone)</summary><ol class="m pasos"><li>Instala la app gratuita Scriptable.</li><li>Entra en el planner por su icono, no desde Safari, y pulsa «Copiar código del widget».</li><li>En Scriptable, toca + y pega el código. Llámalo Planner.</li><li>En la pantalla de inicio, añade un widget mediano de Scriptable.</li><li>Mantenlo pulsado, toca «Editar widget» y elige Planner.</li></ol><button data-a="wid">Copiar código del widget</button><p class="m" style="margin-top:8px">Enseña las misiones de hoy. No sabe cuáles has marcado. Al tocarlo te las enseña más grandes. Para marcarlas, entra por el icono del planner: el iPhone no deja abrirlo desde un widget. Un truco: pon el icono justo al lado.</p></details></section>`;
 
 const eligeM=(act,sel)=>`<div class="tresm">${Object.entries(ESP).map(([k,x])=>`<button data-a="${act}" data-x="${k}" aria-pressed="${sel===k}">${dibujo('bien',4,false,k)}<strong>${x.n}</strong><span class="m">${x.q}</span></button>`).join('')}</div>`;
 function diarias(d){if(d>hoy())return'<p class="m">Las misiones de cada día salen ese mismo día.</p>';if(d<CORTE)return'<p class="m">Día anterior al sorteo de misiones.</p>';
