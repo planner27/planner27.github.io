@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TRQBd4Eeq4PU8yI3UmJS2YOhTpwuH+K+i48YUHxBRMI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Planner 2027</title>
 <meta name="description" content="Planner 2027: organiza el día, la semana y el año. Una mascota que cuidas cumpliendo misiones, niveles, hábitos, agua, sueño, lectura y metas. Sin cuenta: tus datos se quedan en tu navegador.">
@@ -291,8 +293,8 @@ function mascota(l,M){const n=energia(),[,tx]=estM(n);
 /* ---------- avisos y widget ----------
    Sin servidor no hay notificaciones propias. El sorteo sale de la fecha, así que se pueden escribir por adelantado
    las misiones de cada día en un calendario (.ics) con alarma. El widget de iPhone (app Scriptable) repite el mismo sorteo. */
-const VERSION=13,WEB='https://planner27.github.io/',CASA=WEB;
-const icsT=s=>String(s).replace(/([\\;,])/g,'\\$1').replace(/\r?\n/g,'\\n');
+const VERSION=14,WEB='https://planner27.github.io/',CASA=WEB;
+const icsT=s=>String(s).replace(/([\\;,])/g,'\\$1').replace(/\r\n?|\n/g,'\\n');
 const dobla=l=>{const E=new TextEncoder();let r='',n=0;for(const c of l){const b=E.encode(c).length;if(n+b>73){r+='\r\n ';n=1}r+=c;n+=b}return r};
 const primerAviso=h=>{const n=new Date(),p=x=>String(x).padStart(2,'0');return p(n.getHours())+':'+p(n.getMinutes())<h?hoy():add(hoy(),1)};
 function calendario(h,dias){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Planner 2027//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Planner'],hh=h.replace(':','')+'00',sello=new Date().toISOString().replace(/[-:]|\.\d+/g,''),seq=Math.floor(Date.now()/6e4)-29e6;
@@ -376,7 +378,7 @@ tareas:['Tareas',5,o=>{const l=orden(o.ev||[]),T=hoy(),at=fecha===T?atrasadas():
  ${prox.length?`<div><p><strong>Próximas</strong></p>${prox.map(([d,x])=>`<button class="prox" data-a="evedit" data-x="${d}|${e(x.id)}"><span class="g">${e(x.t)}</span><span class="m">${e(corto(d))}${x.h?', '+e(x.h):''}</span></button>`).join('')}</div>`:''}`},o=>{const l=o.ev||[];return l.length?l.filter(x=>x.ok).length+' de '+l.length+' hechas':''}],
 metas:['Siguiente paso',3,()=>L('cfg/metas').map(g=>{const p=(g.p||[]).find(p=>!p.ok);return p?`<div class="it">${ck(0,'paso',g.id+'|'+p.id,p.t)}<span class="g">${e(p.t)}<br><span class="m">${e(g.t)}</span></span></div>`:''}).join('')||'<p class="m">Crea una meta con pasos y aquí verás el siguiente.</p><button data-a="ir" data-x="ano">Ir a metas</button>'],
 agua:['Agua',2,(o,c)=>`<div class="vasos">${Array.from({length:Math.max(c.agua,o.agua||0)},(_,i)=>`<button data-a="agua" data-x="${i+1}" aria-pressed="${i<(o.agua||0)}" aria-label="Vaso ${i+1}"><svg viewBox="0 0 30 40"><path d="M6 ${i<(o.agua||0)?10:35}h${i<(o.agua||0)?18:14}l-2 26H8z" fill="${i<(o.agua||0)?'#3a9cc6':'none'}"/><path d="M4 4h22l-3 33H7z" fill="none" stroke="var(--mut)" stroke-width="2" stroke-linejoin="round"/></svg></button>`).join('')}</div>`,(o,c)=>(o.agua||0)+' de '+c.agua+' vasos'],
-sue:['Sueño',2,(o,c)=>`<div class="row"><button data-a="num" data-x="sue|-0.5" aria-label="Media hora menos">−</button><span class="big g" style="text-align:center">${String(o.sue||0).replace('.',',')} h</span><button data-a="num" data-x="sue|0.5" aria-label="Media hora más">+</button></div>${barra(o.sue,c.sue)}`,(o,c)=>'Objetivo '+String(c.sue).replace('.',',')+' h'],
+sue:['Sueño',2,(o,c)=>`<div class="row"><button data-a="num" data-x="sue|-0.5" aria-label="Media hora menos">−</button><span class="big g" style="text-align:center">${e(String(+o.sue||0).replace('.',','))} h</span><button data-a="num" data-x="sue|0.5" aria-label="Media hora más">+</button></div>${barra(o.sue,c.sue)}`,(o,c)=>'Objetivo '+String(c.sue).replace('.',',')+' h'],
 mov:['Movimiento',2,(o,c)=>`<p class="big">${e(o.mov||0)} min</p>${barra(o.mov,c.mov)}<div class="row">${[-10,10,30].map(n=>`<button class="g" data-a="num" data-x="mov|${n}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div>`,(o,c)=>'Objetivo '+c.mov+' min'],
 leer:['Lectura',2,(o,c)=>`<input id="libro" data-c="libro" value="${e(c.libro)}" placeholder="Libro actual" aria-label="Libro actual"><p class="big">${e(o.pag||0)} páginas</p>${barra(o.pag,c.leer)}<div class="row">${[-5,5,10].map(n=>`<button class="g" data-a="num" data-x="pag|${n}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div>`,(o,c)=>'Objetivo '+c.leer],
 animo:['Cómo estás',3,o=>cinco('ani',o.ani,'Ánimo')+cinco('ene',o.ene,'Energía')],
@@ -505,7 +507,7 @@ function pinta(c){const l=LOOKS[c.look]||LOOKS.ria,s=document.documentElement.st
  for(const[k,v]of Object.entries({bg:b,card:q('card',2),ink:q('ink',3),acc:a,on:lum(a)>.3?'#111':'#fff',s1:l[5],s2:l[6],sea:l[7],land:l[8],r:(+c.r||0)+'px',op:(+c.op||100)+'%'}))s.setProperty('--'+k,v);s.colorScheme=lum(b)<.2?'dark':'light'}
 const TABS=[['hoy','Hoy'],['semana','Calendario'],['misiones','Misiones'],['diario','Diario'],['ano','Año'],['ajustes','Ajustes']],
 ICO={hoy:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',semana:'M4 6h16v14H4zM4 10.500h16M8 3.500v4M16 3.500v4',misiones:'M6 21V4M6 5h12l-3 4 3 4H6',diario:'M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20',ajustes:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5'};
-const tab=()=>{const h=location.hash.slice(1);return V[h]?h:'hoy'};
+const tab=()=>{const h=location.hash.slice(1);return Object.hasOwn(V,h)?h:'hoy'};
 /* Reparte las tarjetas midiendo su altura real y prueba combinaciones hasta igualar las columnas. Las primeras quedan arriba.
    El reparto se guarda mientras no cambien el día, las tarjetas o el ancho, para que nada salte al marcar algo. */
 let repK='',rep=[];
@@ -555,7 +557,7 @@ Reglas: "diarias" son de 8 a 12 tareas pequeñas y concretas, de 5 a 15 minutos 
 function aplica(s){let o;try{o=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch{return toast('Ese código no se lee. Copia el bloque completo, de { a }.')}
  const c=cfg(),n=(k,a,b)=>{if(Number.isFinite(+o[k])&&o[k]!=null)c[k]=Math.min(b,Math.max(a,+o[k]))},A=k=>Array.isArray(o[k])?o[k].filter(x=>x&&x.t):[],S=x=>String(x).slice(0,200);
  if(o.nombre)c.nombre=S(o.nombre);if(o.pdia)c.pdia=S(o.pdia);if(o.psem)c.psem=S(o.psem);const ds=h=>{const d=(Array.isArray(h.d)?h.d:[]).map(Number).filter(x=>x>=0&&x<7);return d.length?d:TODOS},num=x=>Math.min(99999,Math.max(0,+x||0)),nd=A('diarias'),T=hoy(),ex={};
- const fi=[...A('fijas'),...A('habitos')];if(nd.length||fi.length)ex['cfg/secundarias']={l:[...(nd.length?nd.map(x=>({id:uid(),t:S(x.t),d:ds(x),xp:num(x.xp)||10})):clone(SE())),...fi.map(x=>({id:uid(),t:S(x.t),d:ds(x),xp:num(x.xp)||10,fija:1}))]};if(LOOKS[o.look]){c.look=o.look;c.col={}}n('agua',1,20);n('sue',4,12);n('mov',5,300);n('leer',1,300);if(Array.isArray(o.ocultar))c.off=o.ocultar.filter(x=>ORD.includes(x));c.listo=true;
+ const fi=[...A('fijas'),...A('habitos')];if(nd.length||fi.length)ex['cfg/secundarias']={l:[...(nd.length?nd.map(x=>({id:uid(),t:S(x.t),d:ds(x),xp:num(x.xp)||10})):clone(SE())),...fi.map(x=>({id:uid(),t:S(x.t),d:ds(x),xp:num(x.xp)||10,fija:1}))]};if(Object.hasOwn(LOOKS,o.look)){c.look=o.look;c.col={}}n('agua',1,20);n('sue',4,12);n('mov',5,300);n('leer',1,300);if(Array.isArray(o.ocultar))c.off=o.ocultar.filter(x=>ORD.includes(x));c.listo=true;
  const nue=(p,l)=>{const v=L(p);return{l:[...v,...l.filter(x=>!v.some(y=>y.t===x.t))]}};
  drafts.codigo='';$('codigo').value='';location.hash='hoy';
  commit({...ex,'cfg/ajustes':c,'cfg/misiones':nue('cfg/misiones',A('misiones').map(x=>({id:uid(),t:S(x.t),tipo:TIPOS.includes(x.tipo)?x.tipo:'Mensual',xp:num(x.xp),f:/^\d{4}-\d\d-\d\d$/.test(x.f)?x.f:'',premio:S(x.premio||''),ok:false}))),'cfg/metas':nue('cfg/metas',A('metas').map(g=>({id:uid(),t:S(g.t),area:AREAS.includes(g.area)?g.area:AREAS[0],p:(Array.isArray(g.pasos)?g.pasos:[]).map(t=>({id:uid(),t:S(t),ok:false}))})))},'Planner configurado')}
@@ -606,7 +608,7 @@ document.addEventListener('change',async q=>{const t=q.target,k=t.dataset.c,x=t.
  if(k==='letra')setc(c=>c.letra=t.checked);
  if(k==='tarj')setc(c=>c.off=t.checked?c.off.filter(z=>z!==x):[...c.off,x]);
  if(k==='cfgn'){const[n,a,b]=x.split('|'),v=parseFloat(t.value);if(v>=+a&&v<=+b){setc(c=>c[n]=v,null,1);const q=day(hoy());if(n==='num'&&q.tocan){delete q.tocan;commit({['days/'+hoy()]:q},null,1)}}else{t.value=cfg()[n];toast('Entre '+a+' y '+b+'.')}}
- if(k==='rest'){try{const o=JSON.parse(await t.files[0].text()),ch={};for(const p in o)if(/^(cfg\/(ajustes|habitos|lista|metas|rachas|rueda|quiz|premios|diarias|secundarias|misiones)|days\/\d{4}-\d\d-\d\d)$/.test(p)&&o[p]&&typeof o[p]==='object'&&!Array.isArray(o[p]))ch[p]=o[p];if(!Object.keys(ch).length)throw 0;commit(ch,'Copia restaurada');migra()}catch{toast('Ese archivo no es una copia del planner.')}}});
+ if(k==='rest'){try{if(t.files[0].size>5e6)throw 0;const o=sanoTodo(JSON.parse(await t.files[0].text())),ch={};for(const p in o)if(/^(cfg\/(ajustes|habitos|lista|metas|rachas|rueda|quiz|premios|diarias|secundarias|misiones)|days\/\d{4}-\d\d-\d\d)$/.test(p)&&o[p]&&typeof o[p]==='object'&&!Array.isArray(o[p]))ch[p]=o[p];if(!Object.keys(ch).length)throw 0;commit(ch,'Copia restaurada');migra()}catch{toast('Ese archivo no es una copia del planner.')}}});
 document.addEventListener('focusin',suelta);
 addEventListener('hashchange',()=>{suelta();repK='';render();scrollTo(0,0)});addEventListener('pagehide',suelta);
 let ancho=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-ancho)>40){ancho=innerWidth;repK='';render()}});
@@ -617,7 +619,19 @@ let dhoy=hoy();setInterval(()=>{if(foco.fin){if(Date.now()>=foco.fin){const d=is
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){dic=new SR();dic.lang='es-ES';dic.continuous=true;dic.onresult=q=>{const c=$('cab');for(let i=q.resultIndex;i<q.results.length;i++)if(q.results[i].isFinal&&c)c.value=(c.value?c.value.trimEnd()+', ':'')+q.results[i][0].transcript.trim();previa()};
  const pon=v=>{oyendo=v;if($('mic'))$('mic').textContent=v?'Parar':'Dictar'};dic.onstart=()=>pon(true);dic.onend=()=>pon(false);dic.onerror=q=>{if(q.error!=='no-speech'&&q.error!=='aborted')toast('No se puede usar el micrófono. Escríbelo.')}}
-const lee=()=>{try{const o=JSON.parse(localStorage.getItem('planner27'));return o&&typeof o==='object'?o:{}}catch{return{}}};
+/* seguridad: nada de lo que entra (copia, código o lo guardado) se usa sin pasar por aquí. Quita apartados desconocidos y datos con una forma que no toca */
+const CLAVE=/^(cfg\/[a-z]{2,20}|days\/\d{4}-\d\d-\d\d)$/,L_OBJ=['l','ev','tocan','p'],L_SIM=['off','ord','d','areas','quita','pon'],NUMS=['agua','sue','mov','pag','ani','ene','foco'],esO=x=>x&&typeof x==='object'&&!Array.isArray(x);
+function sano(o,dia){const R={};for(const k of Object.keys(o)){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;let v=o[k];if(v==null)continue;
+ if(L_OBJ.includes(k)||L_SIM.includes(k)){if(!Array.isArray(v))continue;v=L_OBJ.includes(k)?v.filter(esO).map(x=>sano(x)):v.filter(x=>x!=null&&typeof x!=='object'&&(k!=='areas'||Object.hasOwn(BANCO,x)))}
+ else if(dia&&NUMS.includes(k)){v=+v;if(!Number.isFinite(v)||v<0||v>1e4)continue}
+ else if((k==='sec'||k==='col')&&!esO(v))continue;
+ else if(k==='look'&&!Object.hasOwn(LOOKS,v)||k==='esp'&&!Object.hasOwn(ESP,v)||k==='edad'&&!EDAD.some(x=>x[0]===v))continue;
+ else if(k==='t'&&typeof v==='number'&&![0,1,2].includes(v))continue;
+ else if(['t','id','nota','h','f'].includes(k)&&typeof v==='object'&&!(dia&&k==='h'))continue;
+ else if(Array.isArray(v))v=v.filter(x=>x!=null).map(x=>esO(x)?sano(x):x);else if(typeof v==='object')v=sano(v);
+ R[k]=v}return R}
+const sanoTodo=o=>{const R={};if(esO(o))for(const p of Object.keys(o))if(CLAVE.test(p)&&esO(o[p]))R[p]=sano(o[p],p.startsWith('days/'));return R};
+const lee=()=>{try{return sanoTodo(JSON.parse(localStorage.getItem('planner27')))}catch{return{}}};
 /* los hábitos pasan a misiones fijas; las prioridades y la lista antigua, a las tareas de hoy. «Días sin» se quita de la vista, pero su dato no se borra */
 function migra(){const ch={},H=L('cfg/habitos'),T=hoy();if(H.length){const l=clone(SE());for(const h of H)if(!l.some(x=>x.t===h.t))l.push({id:uid(),t:h.t,xp:10,d:h.d?.length?h.d:[0,1,2,3,4,5,6],fija:1});ch['cfg/secundarias']={l};ch['cfg/habitos']={l:[]}}
  for(const k in D)if(k.startsWith('days/')&&k.slice(5)>=T&&Array.isArray(D[k].pri)){const o=clone(D[k]);o.ev=[...(o.ev||[]),...o.pri.filter(x=>x?.t).map(x=>({id:uid(),t:x.t,h:'',ok:!!x.ok}))];delete o.pri;ch[k]=o}
